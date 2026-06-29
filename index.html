@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎤 RAP STUDIO</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#08080f;--card:#111119;--card2:#181820;--border:#252535;
+  --accent:#7c3aed;--accent2:#a855f7;--accent3:#c084fc;
+  --text:#eeeefc;--muted:#77778a;
+  --success:#10b981;--error:#ef4444;--warn:#f59e0b;
+}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+
+/* ── Header ── */
+header{
+  border-bottom:1px solid var(--border);padding:16px 28px;
+  display:flex;align-items:center;gap:16px;
+  background:rgba(8,8,15,0.97);backdrop-filter:blur(12px);
+  position:sticky;top:0;z-index:100;
+}
+.logo{font-size:20px;font-weight:900;letter-spacing:-1px;
+  background:linear-gradient(135deg,#7c3aed,#a855f7,#e879f9);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent}
+nav{margin-left:auto;display:flex;gap:6px}
+.nav-btn{background:none;border:1px solid var(--border);color:var(--muted);
+  padding:7px 14px;border-radius:8px;cursor:pointer;font-size:12px;
+  font-family:inherit;font-weight:600;transition:all .2s}
+.nav-btn:hover,.nav-btn.active{background:var(--accent);border-color:var(--accent);color:#fff}
+
+/* ── Layout ── */
+.app{display:flex;height:calc(100vh - 57px)}
+
+/* ── Sidebar ── */
+.sidebar{width:280px;min-width:280px;border-right:1px solid var(--border);
+  display:flex;flex-direction:column;overflow:hidden}
+.sidebar-hd{padding:16px 18px;border-bottom:1px solid var(--border);
+  font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;
+  color:var(--muted);display:flex;align-items:center;justify-content:space-between}
+.songs-list{flex:1;overflow-y:auto;padding:6px}
+.songs-list::-webkit-scrollbar{width:3px}
+.songs-list::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+.song-item{padding:10px 12px;border-radius:10px;cursor:pointer;border:1px solid transparent;
+  transition:all .2s;margin-bottom:3px;display:flex;align-items:center;gap:10px}
+.song-item:hover{background:var(--card2);border-color:var(--border)}
+.song-item.playing{background:rgba(124,58,237,.15);border-color:rgba(124,58,237,.4)}
+.song-icon{width:34px;height:34px;border-radius:8px;display:flex;align-items:center;
+  justify-content:center;font-size:15px;flex-shrink:0}
+.song-info{flex:1;min-width:0}
+.song-title{font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.song-meta{font-size:10px;color:var(--muted);margin-top:2px}
+.song-del{background:none;border:none;color:var(--muted);cursor:pointer;font-size:13px;
+  padding:3px;border-radius:4px;opacity:0;transition:opacity .2s}
+.song-item:hover .song-del{opacity:1}
+.song-del:hover{color:var(--error)!important}
+.empty-state{text-align:center;padding:40px 16px;color:var(--muted);font-size:12px}
+.empty-state .icon{font-size:28px;margin-bottom:10px}
+
+/* ── Main ── */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.tabs{display:flex;border-bottom:1px solid var(--border);padding:0 24px}
+.tab{padding:14px 18px;cursor:pointer;font-size:13px;font-weight:500;color:var(--muted);
+  border-bottom:2px solid transparent;transition:all .2s;white-space:nowrap}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--accent2);border-bottom-color:var(--accent2)}
+.content{flex:1;overflow-y:auto;padding:24px}
+.content::-webkit-scrollbar{width:4px}
+.content::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+.tab-panel{display:none}
+.tab-panel.active{display:block}
+
+/* ── Cards ── */
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;
+  padding:22px;margin-bottom:18px}
+.card-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;
+  color:var(--muted);margin-bottom:16px;display:flex;align-items:center;gap:8px}
+
+/* ── Form ── */
+label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:5px}
+input[type=text],input[type=url],textarea,select{
+  width:100%;background:var(--card2);border:1px solid var(--border);border-radius:9px;
+  color:var(--text);font-family:inherit;font-size:13px;padding:10px 12px;outline:none;
+  transition:border-color .2s}
+input:focus,textarea:focus,select:focus{border-color:var(--accent)}
+textarea{resize:vertical;line-height:1.7}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.form-group{margin-bottom:14px}
+
+/* ── Style grid ── */
+.style-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.style-btn{background:var(--card2);border:1.5px solid var(--border);border-radius:10px;
+  padding:11px;cursor:pointer;text-align:center;transition:all .2s;
+  font-family:inherit;color:var(--muted)}
+.style-btn .se{font-size:20px;display:block;margin-bottom:3px}
+.style-btn .sn{font-size:11px;font-weight:700;display:block}
+.style-btn:hover{border-color:var(--accent);color:var(--text)}
+.style-btn.selected{border-color:var(--accent);background:rgba(124,58,237,.2);color:var(--accent3)}
+
+/* ── Buttons ── */
+.btn{display:inline-flex;align-items:center;gap:7px;padding:10px 20px;border-radius:9px;
+  border:none;cursor:pointer;font-family:inherit;font-size:13px;font-weight:700;transition:all .2s}
+.btn-primary{background:linear-gradient(135deg,#7c3aed,#a855f7);color:#fff;
+  box-shadow:0 4px 15px rgba(124,58,237,.3)}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(124,58,237,.4)}
+.btn-primary:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
+.btn-sm{padding:7px 14px;font-size:12px;border-radius:7px}
+.btn-ghost{background:var(--card2);border:1px solid var(--border);color:var(--text)}
+.btn-ghost:hover{background:var(--border)}
+.btn-danger{background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.25);color:var(--error)}
+
+/* ── Sections editor ── */
+.sections-wrap{display:flex;flex-direction:column;gap:10px;margin-bottom:14px}
+.section-block{background:var(--card2);border:1px solid var(--border);border-radius:11px;overflow:hidden}
+.section-header{display:flex;align-items:center;gap:10px;padding:10px 14px;
+  border-bottom:1px solid var(--border);background:rgba(255,255,255,.02)}
+.section-type-select{background:transparent;border:none;color:var(--accent2);
+  font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;outline:none}
+.section-type-select option{background:var(--card)}
+.section-label{font-size:12px;font-weight:700;color:var(--accent2)}
+.section-body{padding:12px 14px}
+.section-body textarea{min-height:90px;font-size:13px}
+.section-actions{margin-left:auto;display:flex;gap:6px}
+.icon-btn{background:none;border:none;color:var(--muted);cursor:pointer;
+  font-size:14px;padding:4px;border-radius:5px;transition:color .2s}
+.icon-btn:hover{color:var(--text)}
+
+.add-section-row{display:flex;gap:8px;flex-wrap:wrap}
+.chip{background:var(--card2);border:1px solid var(--border);border-radius:20px;
+  padding:5px 12px;font-size:12px;font-weight:600;color:var(--muted);cursor:pointer;
+  transition:all .2s;font-family:inherit}
+.chip:hover{border-color:var(--accent2);color:var(--accent2)}
+
+/* ── Mix panel ── */
+.mix-row{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.mix-label{font-size:12px;font-weight:600;color:var(--muted);width:100px;flex-shrink:0}
+.mix-slider{flex:1;-webkit-appearance:none;height:4px;border-radius:2px;
+  background:linear-gradient(90deg,var(--accent),var(--accent2));outline:none}
+.mix-slider::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;
+  border-radius:50%;background:white;cursor:pointer;
+  box-shadow:0 0 0 3px rgba(124,58,237,.3)}
+.mix-val{font-size:12px;font-weight:700;color:var(--accent2);width:32px;text-align:right}
+
+/* ── Beat cards ── */
+.beat-card{background:var(--card2);border:1.5px solid var(--border);border-radius:10px;
+  padding:12px 14px;display:flex;align-items:center;gap:12px;margin-bottom:8px;
+  cursor:pointer;transition:border-color .2s}
+.beat-card:hover{border-color:var(--accent)}
+.beat-card.selected{border-color:var(--accent);background:rgba(124,58,237,.1)}
+.beat-icon{width:38px;height:38px;border-radius:8px;background:linear-gradient(135deg,#1a1a2e,#16213e);
+  display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+.beat-name{font-size:13px;font-weight:600;flex:1}
+.beat-check{color:var(--success);font-weight:700;font-size:14px}
+
+/* ── Voice cards ── */
+.voice-card{background:var(--card2);border:1.5px solid var(--border);border-radius:10px;
+  padding:14px;display:flex;align-items:center;gap:12px;margin-bottom:8px;
+  cursor:pointer;transition:border-color .2s}
+.voice-card:hover{border-color:var(--accent)}
+.voice-card.selected{border-color:var(--accent);background:rgba(124,58,237,.1)}
+.voice-avatar{width:40px;height:40px;border-radius:9px;
+  background:linear-gradient(135deg,#7c3aed,#a855f7);
+  display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+.voice-info{flex:1}
+.voice-name{font-size:13px;font-weight:600}
+.voice-id{font-size:10px;color:var(--muted);font-family:monospace;margin-top:2px}
+
+/* ── Alert ── */
+.alert{padding:10px 14px;border-radius:9px;font-size:12px;margin-bottom:14px;
+  display:flex;align-items:center;gap:9px;line-height:1.5}
+.alert-success{background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.3);color:#10b981}
+.alert-error{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.3);color:#ef4444}
+.alert-warn{background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.3);color:#f59e0b}
+.alert-info{background:rgba(124,58,237,.1);border:1px solid rgba(124,58,237,.3);color:#a855f7}
+
+/* ── Spinner ── */
+.spinner{width:14px;height:14px;border:2px solid rgba(255,255,255,.3);
+  border-top-color:#fff;border-radius:50%;animation:spin .55s linear infinite;flex-shrink:0}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── Progress ── */
+.gen-progress{height:3px;background:var(--border);border-radius:2px;margin-bottom:14px;overflow:hidden}
+.gen-bar{height:100%;background:linear-gradient(90deg,#7c3aed,#a855f7,#e879f9);
+  border-radius:2px;width:0%;transition:width .4s ease;animation:shimmer 1.5s infinite}
+@keyframes shimmer{0%{opacity:.8}50%{opacity:1}100%{opacity:.8}}
+
+/* ── Player ── */
+.player-bar{border-top:1px solid var(--border);padding:14px 24px;
+  background:var(--card);display:none}
+.player-bar.visible{display:flex;align-items:center;gap:18px}
+.player-info{min-width:0;flex:1}
+.player-title{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.player-style{font-size:11px;color:var(--muted);margin-top:2px}
+.player-controls{display:flex;align-items:center;gap:10px;flex:2}
+.play-btn{width:40px;height:40px;border-radius:50%;
+  background:linear-gradient(135deg,#7c3aed,#a855f7);border:none;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;font-size:15px;
+  color:#fff;flex-shrink:0;transition:transform .2s}
+.play-btn:hover{transform:scale(1.08)}
+.progress-wrap{flex:1;display:flex;align-items:center;gap:8px}
+.progress-bar{flex:1;height:4px;background:var(--border);border-radius:2px;cursor:pointer}
+.progress-fill{height:100%;background:linear-gradient(90deg,#7c3aed,#a855f7);
+  border-radius:2px;transition:width .1s}
+.time{font-size:10px;color:var(--muted);font-variant-numeric:tabular-nums}
+.player-dl{background:none;border:1px solid var(--border);color:var(--muted);
+  padding:7px 12px;border-radius:7px;cursor:pointer;font-size:11px;font-family:inherit;transition:all .2s}
+.player-dl:hover{border-color:var(--accent);color:var(--accent2)}
+
+/* ── Upload zone ── */
+.upload-zone{border:2px dashed var(--border);border-radius:12px;padding:32px;
+  text-align:center;cursor:pointer;transition:all .2s;color:var(--muted)}
+.upload-zone:hover,.upload-zone.dragover{border-color:var(--accent);color:var(--accent2)}
+.upload-zone input{display:none}
+.upload-icon{font-size:32px;margin-bottom:10px}
+.upload-text{font-size:13px;font-weight:600}
+.upload-sub{font-size:11px;margin-top:4px;opacity:.7}
+
+/* ── Toggle ── */
+.toggle-row{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.toggle{position:relative;width:40px;height:22px;flex-shrink:0}
+.toggle input{opacity:0;width:0;height:0}
+.toggle-slider{position:absolute;inset:0;background:var(--border);border-radius:11px;
+  cursor:pointer;transition:.3s}
+.toggle-slider:before{content:'';position:absolute;height:16px;width:16px;left:3px;bottom:3px;
+  background:#fff;border-radius:50%;transition:.3s}
+.toggle input:checked + .toggle-slider{background:var(--accent)}
+.toggle input:checked + .toggle-slider:before{transform:translateX(18px)}
+.toggle-label{font-size:13px;font-weight:500;color:var(--text)}
+
+/* ── Section type badge colors ── */
+.type-intro{color:#64b5f6}
+.type-couplet{color:#a855f7}
+.type-refrain{color:#f472b6}
+.type-bridge{color:#fb923c}
+.type-outro{color:#94a3b8}
+.type-hook{color:#34d399}
+.type-freestyle{color:#fbbf24}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">🎤 RAP STUDIO</div>
+  <nav>
+    <button class="nav-btn active" onclick="showPanel('studio')">🎙️ Studio</button>
+    <button class="nav-btn" onclick="showPanel('beats')">🥁 Mes Beats</button>
+    <button class="nav-btn" onclick="showPanel('voices')">🎭 Mes Voix</button>
+    <button class="nav-btn" onclick="showPanel('clone')">➕ Cloner Voix</button>
+  </nav>
+</header>
+
+<div class="app">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-hd">
+      <span>🎵 Mes Singles</span>
+      <span id="songCount" style="color:var(--accent2);font-size:11px;text-transform:none;letter-spacing:0"></span>
+    </div>
+    <div class="songs-list" id="songsList">
+      <div class="empty-state"><div class="icon">🎧</div><p>Tes singles apparaîtront ici</p></div>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <div class="main">
+    <div class="tabs">
+      <div class="tab active" onclick="showPanel('studio')">🎙️ Studio</div>
+      <div class="tab" onclick="showPanel('beats')">🥁 Mes Beats</div>
+      <div class="tab" onclick="showPanel('voices')">🎭 Mes Voix</div>
+      <div class="tab" onclick="showPanel('clone')">➕ Cloner Voix</div>
+    </div>
+
+    <div class="content">
+
+      <!-- ═══ STUDIO ═══ -->
+      <div class="tab-panel active" id="panel-studio">
+
+        <div class="form-row">
+          <!-- Title + Voice -->
+          <div>
+            <div class="card" style="margin-bottom:14px">
+              <div class="card-title">📀 Titre du single</div>
+              <input type="text" id="songTitle" placeholder="Nom de ton single..." />
+            </div>
+            <div class="card">
+              <div class="card-title">🎭 Voix</div>
+              <div id="studioVoiceList">
+                <div class="alert alert-warn" style="margin:0">Clone d'abord une voix →</div>
+              </div>
+            </div>
+          </div>
+          <!-- Style -->
+          <div class="card">
+            <div class="card-title">🎨 Style</div>
+            <div class="style-grid">
+              <button class="style-btn selected" onclick="selectStyle('chill',this)"><span class="se">😮‍💨</span><span class="sn">Chill</span></button>
+              <button class="style-btn" onclick="selectStyle('triste',this)"><span class="se">😞</span><span class="sn">Triste</span></button>
+              <button class="style-btn" onclick="selectStyle('énervé',this)"><span class="se">😤</span><span class="sn">Énervé</span></button>
+              <button class="style-btn" onclick="selectStyle('melodique',this)"><span class="se">🎵</span><span class="sn">Mélodique</span></button>
+              <button class="style-btn" onclick="selectStyle('agressif',this)"><span class="se">🔥</span><span class="sn">Agressif</span></button>
+              <button class="style-btn" onclick="selectStyle('conscient',this)"><span class="se">🧠</span><span class="sn">Conscient</span></button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Song structure editor -->
+        <div class="card">
+          <div class="card-title">📝 Structure du single</div>
+          <div class="sections-wrap" id="sectionsWrap"></div>
+          <div class="add-section-row">
+            <span style="font-size:12px;color:var(--muted);line-height:2.2">Ajouter :</span>
+            <button class="chip" onclick="addSection('Intro')">+ Intro</button>
+            <button class="chip" onclick="addSection('Couplet')">+ Couplet</button>
+            <button class="chip" onclick="addSection('Refrain')">+ Refrain</button>
+            <button class="chip" onclick="addSection('Bridge')">+ Bridge</button>
+            <button class="chip" onclick="addSection('Hook')">+ Hook</button>
+            <button class="chip" onclick="addSection('Outro')">+ Outro</button>
+            <button class="chip" onclick="addSection('Freestyle')">+ Freestyle</button>
+          </div>
+        </div>
+
+        <!-- Mix settings -->
+        <div class="card">
+          <div class="card-title">🎚️ Mix & Effets</div>
+
+          <div class="form-group">
+            <label>Beat instrumental</label>
+            <div id="beatSelectorInStudio">
+              <div class="alert alert-info" style="margin:0">Aucun beat — va dans "Mes Beats" pour en ajouter un</div>
+            </div>
+          </div>
+
+          <div class="mix-row">
+            <span class="mix-label">🎙️ Volume voix</span>
+            <input type="range" class="mix-slider" id="vocalVol" min="0.3" max="2.5" step="0.05" value="1.4"
+              oninput="document.getElementById('vv').textContent=parseFloat(this.value).toFixed(2)">
+            <span class="mix-val" id="vv">1.40</span>
+          </div>
+          <div class="mix-row">
+            <span class="mix-label">🥁 Volume beat</span>
+            <input type="range" class="mix-slider" id="beatVol" min="0.05" max="1.2" step="0.05" value="0.45"
+              oninput="document.getElementById('bv').textContent=parseFloat(this.value).toFixed(2)">
+            <span class="mix-val" id="bv">0.45</span>
+          </div>
+
+          <div class="toggle-row">
+            <label class="toggle"><input type="checkbox" id="addFx" checked><span class="toggle-slider"></span></label>
+            <span class="toggle-label">🎛️ Effets vocaux (réverb, EQ, compression)</span>
+          </div>
+        </div>
+
+        <div id="genAlert"></div>
+        <div class="gen-progress" id="genProgressWrap" style="display:none">
+          <div class="gen-bar" id="genBar" style="width:0%"></div>
+        </div>
+        <button class="btn btn-primary" id="genBtn" onclick="generateSingle()" style="width:100%;justify-content:center;padding:14px">
+          🚀 Générer le Single
+        </button>
+      </div>
+
+      <!-- ═══ BEATS ═══ -->
+      <div class="tab-panel" id="panel-beats">
+        <div class="card">
+          <div class="card-title">🥁 Upload un beat instrumental</div>
+          <div class="upload-zone" id="uploadZone" onclick="document.getElementById('beatFile').click()"
+            ondrop="dropBeat(event)" ondragover="event.preventDefault();this.classList.add('dragover')"
+            ondragleave="this.classList.remove('dragover')">
+            <input type="file" id="beatFile" accept="audio/*" onchange="uploadBeat(this.files[0])">
+            <div class="upload-icon">🎵</div>
+            <div class="upload-text">Glisse ton beat ici ou clique</div>
+            <div class="upload-sub">MP3, WAV, FLAC acceptés</div>
+          </div>
+          <div class="form-group" style="margin-top:14px">
+            <label>Nom du beat (optionnel)</label>
+            <input type="text" id="beatNameInput" placeholder="Ex: Beat Trap 140bpm..." />
+          </div>
+          <div id="beatUploadAlert"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">📚 Mes beats</div>
+          <div id="beatsList">
+            <div class="alert alert-info">Aucun beat uploadé</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ VOICES ═══ -->
+      <div class="tab-panel" id="panel-voices">
+        <div class="card">
+          <div class="card-title">🎭 Mes voix clonées</div>
+          <div id="voicesListFull">
+            <div class="alert alert-info">Chargement...</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ CLONE ═══ -->
+      <div class="tab-panel" id="panel-clone">
+        <div class="card">
+          <div class="card-title">🎬 Cloner une voix depuis YouTube</div>
+          <div class="alert alert-info">💡 Colle l'URL d'une vidéo YouTube avec la voix à cloner. Un freestyle a cappella = résultat optimal.</div>
+          <div class="form-group">
+            <label>URL YouTube</label>
+            <input type="url" id="youtubeUrl" placeholder="https://www.youtube.com/watch?v=..." />
+          </div>
+          <div class="form-group">
+            <label>Nom de la voix</label>
+            <input type="text" id="voiceName" placeholder="Ex: Ma Voix, Artiste X..." />
+          </div>
+          <div id="cloneAlert"></div>
+          <button class="btn btn-primary" id="cloneBtn" onclick="cloneVoice()">🎙️ Cloner la voix</button>
+        </div>
+        <div class="card">
+          <div class="card-title">📋 Tips</div>
+          <ul style="color:var(--muted);font-size:12px;line-height:2.2;padding-left:18px">
+            <li>Voix <strong style="color:var(--text)">sans musique en fond</strong> = meilleur clonage</li>
+            <li>Freestyles <strong style="color:var(--text)">a cappella</strong> sont parfaits</li>
+            <li>Au moins <strong style="color:var(--text)">30 secondes</strong> d'échantillon</li>
+            <li>Évite les vidéos avec beaucoup d'écho</li>
+          </ul>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+
+    <!-- Player -->
+    <div class="player-bar" id="playerBar">
+      <div class="player-info">
+        <div class="player-title" id="playerTitle">-</div>
+        <div class="player-style" id="playerStyle">-</div>
+      </div>
+      <div class="player-controls">
+        <button class="play-btn" id="playBtn" onclick="togglePlay()">▶</button>
+        <div class="progress-wrap">
+          <span class="time" id="timeElapsed">0:00</span>
+          <div class="progress-bar" id="progressBar" onclick="seekAudio(event)">
+            <div class="progress-fill" id="progressFill" style="width:0%"></div>
+          </div>
+          <span class="time" id="timeDuration">0:00</span>
+        </div>
+      </div>
+      <button class="player-dl" onclick="downloadCurrent()">⬇ MP3</button>
+    </div>
+  </div>
+</div>
+
+<audio id="audioPlayer"></audio>
+
+<script>
+let selectedStyle = 'chill';
+let selectedVoiceId = null;
+let selectedBeatId = null;
+let currentSong = null;
+let voices = [], songs = [], beats = [];
+let sections = [];
+let sectionCounter = 0;
+
+const SECTION_COLORS = {
+  'Intro':'#64b5f6','Couplet':'#a855f7','Refrain':'#f472b6',
+  'Bridge':'#fb923c','Outro':'#94a3b8','Hook':'#34d399','Freestyle':'#fbbf24'
+};
+const STYLE_EMOJI = {triste:'😞',chill:'😮‍💨',énervé:'😤',melodique:'🎵',agressif:'🔥',conscient:'🧠'};
+const STYLE_BG = {triste:'#1a2a3a',chill:'#1a2e1a',énervé:'#3a1a1a',melodique:'#2a1a3a',agressif:'#3a2a1a',conscient:'#1a2a3a'};
+
+// ── Nav ──
+function showPanel(name) {
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('panel-'+name).classList.add('active');
+  const idx=['studio','beats','voices','clone'].indexOf(name);
+  if(idx>=0){
+    document.querySelectorAll('.tab')[idx].classList.add('active');
+    document.querySelectorAll('.nav-btn')[idx].classList.add('active');
+  }
+  if(name==='voices'||name==='clone') loadVoices();
+  if(name==='beats') loadBeats();
+  if(name==='studio'){renderStudioVoices();renderBeatSelector();}
+}
+
+// ── Style ──
+function selectStyle(s,btn){
+  selectedStyle=s;
+  document.querySelectorAll('.style-btn').forEach(b=>b.classList.remove('selected'));
+  btn.classList.add('selected');
+}
+
+// ── Sections ──
+function addSection(type){
+  sectionCounter++;
+  const id='sec_'+sectionCounter;
+  sections.push({id,type,lyrics:''});
+  renderSections();
+}
+
+function removeSection(id){
+  sections=sections.filter(s=>s.id!==id);
+  renderSections();
+}
+
+function moveSection(id,dir){
+  const idx=sections.findIndex(s=>s.id===id);
+  const newIdx=idx+dir;
+  if(newIdx<0||newIdx>=sections.length) return;
+  [sections[idx],sections[newIdx]]=[sections[newIdx],sections[idx]];
+  renderSections();
+}
+
+function changeType(id,newType){
+  const sec=sections.find(s=>s.id===id);
+  if(sec) sec.type=newType;
+  renderSections();
+}
+
+function updateLyrics(id,val){
+  const sec=sections.find(s=>s.id===id);
+  if(sec) sec.lyrics=val;
+}
+
+function renderSections(){
+  const wrap=document.getElementById('sectionsWrap');
+  if(!sections.length){
+    wrap.innerHTML='<div style="text-align:center;padding:24px;color:var(--muted);font-size:13px">Ajoute des sections pour structurer ton single 👇</div>';
+    return;
+  }
+  const types=['Intro','Couplet','Refrain','Bridge','Hook','Outro','Freestyle'];
+  wrap.innerHTML=sections.map((s,i)=>{
+    const color=SECTION_COLORS[s.type]||'#a855f7';
+    return `
+    <div class="section-block" id="block_${s.id}">
+      <div class="section-header">
+        <div style="width:3px;height:28px;border-radius:2px;background:${color};flex-shrink:0"></div>
+        <select class="section-type-select" style="color:${color}" onchange="changeType('${s.id}',this.value)">
+          ${types.map(t=>`<option value="${t}" ${t===s.type?'selected':''}>${t}</option>`).join('')}
+        </select>
+        <span style="font-size:11px;color:var(--muted);margin-left:4px">#${i+1}</span>
+        <div class="section-actions">
+          <button class="icon-btn" onclick="moveSection('${s.id}',-1)" title="Monter">↑</button>
+          <button class="icon-btn" onclick="moveSection('${s.id}',1)" title="Descendre">↓</button>
+          <button class="icon-btn" onclick="removeSection('${s.id}')" title="Supprimer" style="color:var(--error)">✕</button>
+        </div>
+      </div>
+      <div class="section-body">
+        <textarea placeholder="Paroles du ${s.type}..."
+          oninput="updateLyrics('${s.id}',this.value)">${s.lyrics}</textarea>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── Voices ──
+async function loadVoices(){
+  const res=await fetch('/api/voices');
+  voices=await res.json();
+  renderVoicesFull();
+  renderStudioVoices();
+}
+
+function renderVoicesFull(){
+  const el=document.getElementById('voicesListFull');
+  if(!voices.length){
+    el.innerHTML='<div class="alert alert-warn">Aucune voix. Va cloner une voix →</div>';
+    return;
+  }
+  el.innerHTML=voices.map(v=>`
+    <div class="voice-card ${selectedVoiceId===v.id?'selected':''}" onclick="selectVoice('${v.id}')">
+      <div class="voice-avatar">🎙️</div>
+      <div class="voice-info">
+        <div class="voice-name">${v.name}</div>
+        <div class="voice-id">${v.id.slice(0,20)}...</div>
+      </div>
+      ${selectedVoiceId===v.id?'<span style="color:var(--success);font-weight:700">✓</span>':''}
+      <button class="btn btn-danger btn-sm" onclick="event.stopPropagation();deleteVoice('${v.id}')">🗑</button>
+    </div>`).join('');
+}
+
+function renderStudioVoices(){
+  const el=document.getElementById('studioVoiceList');
+  if(!voices.length){
+    el.innerHTML='<div class="alert alert-warn" style="margin:0">Clone d\'abord une voix →</div>';
+    return;
+  }
+  el.innerHTML=voices.map(v=>`
+    <div class="voice-card ${selectedVoiceId===v.id?'selected':''}" onclick="selectVoice('${v.id}')" style="padding:10px">
+      <div class="voice-avatar" style="width:32px;height:32px;font-size:14px">🎙️</div>
+      <div class="voice-name" style="font-size:12px">${v.name}</div>
+      ${selectedVoiceId===v.id?'<span style="color:var(--success);font-size:12px;font-weight:700;margin-left:auto">✓</span>':''}
+    </div>`).join('');
+}
+
+function selectVoice(id){selectedVoiceId=id;renderVoicesFull();renderStudioVoices();}
+
+async function deleteVoice(id){
+  if(!confirm('Supprimer cette voix ?')) return;
+  await fetch('/api/delete-voice',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({voice_id:id})});
+  await loadVoices();
+}
+
+// ── Beats ──
+async function loadBeats(){
+  const res=await fetch('/api/beats');
+  beats=await res.json();
+  renderBeatsList();
+  renderBeatSelector();
+}
+
+function renderBeatsList(){
+  const el=document.getElementById('beatsList');
+  if(!beats.length){
+    el.innerHTML='<div class="alert alert-info">Aucun beat uploadé</div>';
+    return;
+  }
+  el.innerHTML=beats.map(b=>`
+    <div class="beat-card ${selectedBeatId===b.id?'selected':''}" onclick="selectBeat('${b.id}')">
+      <div class="beat-icon">🎧</div>
+      <span class="beat-name">${b.name}</span>
+      ${selectedBeatId===b.id?'<span class="beat-check">✓</span>':''}
+      <button class="btn btn-danger btn-sm" onclick="event.stopPropagation();deleteBeat('${b.id}')">🗑</button>
+    </div>`).join('');
+}
+
+function renderBeatSelector(){
+  const el=document.getElementById('beatSelectorInStudio');
+  if(!beats.length){
+    el.innerHTML='<div class="alert alert-info" style="margin:0">Aucun beat — va dans "Mes Beats" pour en ajouter un</div>';
+    return;
+  }
+  el.innerHTML=`
+    <div style="font-size:12px;color:var(--muted);margin-bottom:8px">Sélectionne un beat (optionnel)</div>
+    <div style="display:flex;flex-direction:column;gap:6px">
+      <div class="beat-card ${!selectedBeatId?'selected':''}" onclick="selectBeat(null)" style="padding:10px">
+        <div class="beat-icon" style="width:32px;height:32px;font-size:13px">🔇</div>
+        <span class="beat-name" style="font-size:12px">Voix seule (sans beat)</span>
+        ${!selectedBeatId?'<span class="beat-check">✓</span>':''}
+      </div>
+      ${beats.map(b=>`
+      <div class="beat-card ${selectedBeatId===b.id?'selected':''}" onclick="selectBeat('${b.id}')" style="padding:10px">
+        <div class="beat-icon" style="width:32px;height:32px;font-size:13px">🎧</div>
+        <span class="beat-name" style="font-size:12px">${b.name}</span>
+        ${selectedBeatId===b.id?'<span class="beat-check">✓</span>':''}
+      </div>`).join('')}
+    </div>`;
+}
+
+function selectBeat(id){selectedBeatId=id;renderBeatsList();renderBeatSelector();}
+
+async function deleteBeat(id){
+  await fetch('/api/delete-beat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})});
+  if(selectedBeatId===id) selectedBeatId=null;
+  await loadBeats();
+}
+
+function dropBeat(e){
+  e.preventDefault();
+  document.getElementById('uploadZone').classList.remove('dragover');
+  const file=e.dataTransfer.files[0];
+  if(file) uploadBeat(file);
+}
+
+async function uploadBeat(file){
+  if(!file) return;
+  const alertEl=document.getElementById('beatUploadAlert');
+  alertEl.innerHTML='<div class="alert alert-info">⏳ Upload en cours...</div>';
+  const fd=new FormData();
+  fd.append('beat',file);
+  fd.append('name',document.getElementById('beatNameInput').value.trim()||file.name.replace(/\.[^.]+$/,''));
+  const res=await fetch('/api/upload-beat',{method:'POST',body:fd});
+  const data=await res.json();
+  if(res.ok){
+    alertEl.innerHTML=`<div class="alert alert-success">✅ Beat "${data.name}" ajouté !</div>`;
+    document.getElementById('beatNameInput').value='';
+    await loadBeats();
+    selectBeat(data.id);
+  } else {
+    alertEl.innerHTML=`<div class="alert alert-error">❌ ${data.error}</div>`;
+  }
+}
+
+// ── Clone voice ──
+async function cloneVoice(){
+  const url=document.getElementById('youtubeUrl').value.trim();
+  const name=document.getElementById('voiceName').value.trim()||'Ma Voix';
+  const alertEl=document.getElementById('cloneAlert');
+  const btn=document.getElementById('cloneBtn');
+  if(!url){alertEl.innerHTML='<div class="alert alert-error">❌ Colle une URL YouTube</div>';return;}
+  btn.disabled=true;
+  btn.innerHTML='<div class="spinner"></div> Clonage en cours... (1-2 min)';
+  alertEl.innerHTML='<div class="alert alert-info">⏳ Téléchargement + clonage de la voix...</div>';
+  try{
+    const res=await fetch('/api/clone-voice',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url,name})});
+    const data=await res.json();
+    if(res.ok){
+      alertEl.innerHTML=`<div class="alert alert-success">✅ Voix "${name}" clonée ! 🎙️</div>`;
+      document.getElementById('youtubeUrl').value='';
+      document.getElementById('voiceName').value='';
+      await loadVoices();
+      if(!selectedVoiceId&&voices.length) selectVoice(voices[0].id);
+    } else {
+      alertEl.innerHTML=`<div class="alert alert-error">❌ ${data.error}</div>`;
+    }
+  }catch(e){
+    alertEl.innerHTML='<div class="alert alert-error">❌ Erreur réseau</div>';
+  }
+  btn.disabled=false;
+  btn.innerHTML='🎙️ Cloner la voix';
+}
+
+// ── Generate single ──
+async function generateSingle(){
+  const title=document.getElementById('songTitle').value.trim()||'Sans titre';
+  const alertEl=document.getElementById('genAlert');
+  const btn=document.getElementById('genBtn');
+  const pw=document.getElementById('genProgressWrap');
+  const pb=document.getElementById('genBar');
+
+  if(!selectedVoiceId){alertEl.innerHTML='<div class="alert alert-error">❌ Sélectionne une voix</div>';return;}
+  const filledSections=sections.filter(s=>s.lyrics.trim());
+  if(!filledSections.length){alertEl.innerHTML='<div class="alert alert-error">❌ Ajoute des paroles dans au moins une section</div>';return;}
+
+  btn.disabled=true;
+  pw.style.display='block';
+  // Animate progress
+  let prog=5;
+  pb.style.width=prog+'%';
+  const ticker=setInterval(()=>{prog=Math.min(prog+Math.random()*4,85);pb.style.width=prog+'%';},600);
+
+  btn.innerHTML='<div class="spinner"></div> Génération du single...';
+  alertEl.innerHTML='<div class="alert alert-info">🎙️ Synthèse vocale en cours...</div>';
+
+  try{
+    const res=await fetch('/api/generate-single',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        voice_id:selectedVoiceId,
+        sections:filledSections,
+        style:selectedStyle,
+        title,
+        beat_id:selectedBeatId,
+        vocal_vol:parseFloat(document.getElementById('vocalVol').value),
+        beat_vol:parseFloat(document.getElementById('beatVol').value),
+        add_fx:document.getElementById('addFx').checked
+      })
+    });
+    const data=await res.json();
+    clearInterval(ticker);
+    pb.style.width='100%';
+
+    if(res.ok){
+      alertEl.innerHTML='<div class="alert alert-success">🔥 Single généré ! Écoute ci-dessous.</div>';
+      await loadSongs();
+      playSong({title,style:selectedStyle,url:data.url,id:data.filename});
+      setTimeout(()=>{pw.style.display='none';pb.style.width='0%';},1000);
+    } else {
+      alertEl.innerHTML=`<div class="alert alert-error">❌ ${data.error}</div>`;
+      pw.style.display='none';
+    }
+  }catch(e){
+    clearInterval(ticker);
+    alertEl.innerHTML='<div class="alert alert-error">❌ Erreur réseau</div>';
+    pw.style.display='none';
+  }
+  btn.disabled=false;
+  btn.innerHTML='🚀 Générer le Single';
+}
+
+// ── Songs ──
+async function loadSongs(){
+  const res=await fetch('/api/songs');
+  songs=await res.json();
+  renderSongs();
+}
+
+function renderSongs(){
+  const el=document.getElementById('songsList');
+  document.getElementById('songCount').textContent=songs.length?`${songs.length} single${songs.length>1?'s':''}` :'';
+  if(!songs.length){
+    el.innerHTML='<div class="empty-state"><div class="icon">🎧</div><p>Tes singles apparaîtront ici</p></div>';
+    return;
+  }
+  el.innerHTML=songs.map(s=>`
+    <div class="song-item ${currentSong&&currentSong.id===s.id?'playing':''}" onclick='playSong(${JSON.stringify(s).replace(/'/g,"&#39;")})'>
+      <div class="song-icon" style="background:${STYLE_BG[s.style]||'#1a1a2a'}">${STYLE_EMOJI[s.style]||'🎵'}</div>
+      <div class="song-info">
+        <div class="song-title">${s.title}</div>
+        <div class="song-meta">${s.style} • ${s.sections?s.sections.length+' sections':'single'}</div>
+      </div>
+      <button class="song-del" onclick="event.stopPropagation();deleteSong('${s.id}')">✕</button>
+    </div>`).join('');
+}
+
+async function deleteSong(id){
+  await fetch('/api/delete-song',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({filename:id})});
+  songs=songs.filter(s=>s.id!==id);
+  renderSongs();
+}
+
+// ── Player ──
+const audio=document.getElementById('audioPlayer');
+
+function playSong(song){
+  currentSong=song;
+  audio.src=song.url;
+  audio.play();
+  document.getElementById('playerBar').classList.add('visible');
+  document.getElementById('playerTitle').textContent=song.title;
+  document.getElementById('playerStyle').textContent=`${STYLE_EMOJI[song.style]||''} ${song.style}`;
+  document.getElementById('playBtn').textContent='⏸';
+  renderSongs();
+}
+
+function togglePlay(){
+  if(audio.paused){audio.play();document.getElementById('playBtn').textContent='⏸';}
+  else{audio.pause();document.getElementById('playBtn').textContent='▶';}
+}
+
+function formatTime(s){const m=Math.floor(s/60);return`${m}:${String(Math.floor(s%60)).padStart(2,'0')}`;}
+
+audio.addEventListener('timeupdate',()=>{
+  if(!audio.duration) return;
+  const p=(audio.currentTime/audio.duration)*100;
+  document.getElementById('progressFill').style.width=p+'%';
+  document.getElementById('timeElapsed').textContent=formatTime(audio.currentTime);
+  document.getElementById('timeDuration').textContent=formatTime(audio.duration);
+});
+
+audio.addEventListener('ended',()=>document.getElementById('playBtn').textContent='▶');
+
+function seekAudio(e){
+  const bar=document.getElementById('progressBar');
+  const r=bar.getBoundingClientRect();
+  audio.currentTime=((e.clientX-r.left)/r.width)*audio.duration;
+}
+
+function downloadCurrent(){
+  if(!currentSong) return;
+  const a=document.createElement('a');
+  a.href=currentSong.url;
+  a.download=currentSong.title+'.mp3';
+  a.click();
+}
+
+// ── Init ──
+loadVoices();
+loadSongs();
+loadBeats();
+addSection('Intro');
+addSection('Couplet');
+addSection('Refrain');
+addSection('Couplet');
+addSection('Refrain');
+addSection('Outro');
+renderSections();
+</script>
+</body>
+</html>
